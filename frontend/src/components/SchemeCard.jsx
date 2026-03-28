@@ -1,31 +1,34 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { HiDocumentText, HiCash, HiClipboardList, HiExternalLink } from 'react-icons/hi';
 
 export default function SchemeCard({ scheme, userProfile, language = 'Hindi' }) {
   const [aiText, setAiText] = useState(null);
   const [loadingAi, setLoadingAi] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const t = {
     Hindi: {
-      eligible: "आप योग्य हैं क्योंकि आपकी जानकारी नियमों से मेल खाती है",
-      benefitsTitle: "💰 फायदे (Benefits)",
-      docsTitle: "📄 कागज (Documents)",
-      applyStepsTitle: "🪜 आवेदन कैसे करें",
-      aiTitle: "🤖 आसान भाषा में (Simple Info)",
+      eligible: "आप योग्य हैं",
+      benefitsTitle: "फायदे (Benefits)",
+      docsTitle: "कागज (Documents)",
+      applyStepsTitle: "आवेदन कैसे करें",
+      aiTitle: "🤖 आसान भाषा में",
       btnAi: "सरल जानकारी पाएं 🧠",
-      btnApply: "अप्लाई करें 🚀",
+      btnApply: "अप्लाई करें",
       error: "सरल जानकारी उपलब्ध नहीं है",
       loading: "जानकारी ला रहा हूँ..."
     },
     Hinglish: {
-      eligible: "Aap eligible hain! (Rules matched)",
-      benefitsTitle: "💰 Fayde (Benefits)",
-      docsTitle: "📄 Zaruri Kagaz (Docs)",
-      applyStepsTitle: "🪜 Apply Kaise Karein",
-      aiTitle: "🤖 Aasan Bhasha me",
-      btnAi: "Simple Bhasha me samjhein 🧠",
-      btnApply: "Apply Karein 🚀",
-      error: "Saral jankari uplabdh nahi hai (Explanation unavailable)",
-      loading: "Jankari laa raha hu..."
+      eligible: "You are Eligible!",
+      benefitsTitle: "Benefits",
+      docsTitle: "Required Documents",
+      applyStepsTitle: "How to Apply",
+      aiTitle: "🤖 Simple Explanation",
+      btnAi: "Explain Simply 🧠",
+      btnApply: "Apply Now",
+      error: "Explanation unavailable",
+      loading: "Loading..."
     }
   }[language];
 
@@ -37,86 +40,99 @@ export default function SchemeCard({ scheme, userProfile, language = 'Hindi' }) 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          item_id: scheme.id,
-          item_type: "scheme",
-          language: language,
-          user: userProfile
+          item_id: scheme.id, item_type: "scheme",
+          language: language, user: userProfile
         })
       });
       const data = await res.json();
-      if(data.explanation && !data.explanation.includes('Error')) {
-          setAiText(data.explanation);
-      } else {
-          setAiText(t.error);
-      }
-    } catch(e) {
+      setAiText(data.explanation && !data.explanation.includes('Error') ? data.explanation : t.error);
+    } catch (e) {
       setAiText(t.error);
     }
     setLoadingAi(false);
   };
 
-  return (
-    <div className="bg-white p-6 sm:p-8 rounded-[2.5rem] shadow-[0_10px_40px_-5px_rgba(0,0,0,0.08)] border border-gray-100 flex flex-col gap-6 animate-fade-in-up transition-all hover:-translate-y-1">
-      <div className="flex items-start gap-4 mb-2">
-         <div className="bg-green-100 text-green-700 w-12 h-12 rounded-2xl flex items-center justify-center font-black text-2xl shrink-0 mt-1">
-            🟢
-         </div>
-         <h3 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
-           {scheme.name}
-         </h3>
+  const InfoSection = ({ icon: Icon, title, children, color }) => (
+    <div className={`bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.05] transition-colors duration-300`}>
+      <div className={`flex items-center gap-2 mb-3`}>
+        <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center`}>
+          <Icon className="text-white" size={16} />
+        </div>
+        <span className="font-bold text-white text-sm">{title}</span>
       </div>
+      <div className="text-gray-300 text-sm leading-relaxed">{children}</div>
+    </div>
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-card card-shine p-6 flex flex-col gap-4 hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300">
       
-      <div className="bg-green-50 p-5 rounded-3xl border border-green-200 shadow-sm">
-        <div className="font-bold text-green-800 text-xl sm:text-2xl flex items-center gap-3">
-           <span className="text-3xl drop-shadow-sm">✅</span> {t.eligible}
+      {/* Header */}
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-lg shrink-0 shadow-lg">
+          ✅
+        </div>
+        <div className="flex-1">
+          <h3 className="text-xl font-display font-bold text-white leading-tight mb-1">
+            {scheme.name}
+          </h3>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            ✓ {t.eligible}
+          </span>
         </div>
       </div>
 
-      <div className="bg-blue-50 p-6 rounded-3xl border border-blue-100 shadow-sm">
-        <span className="font-extrabold text-blue-900 text-2xl block mb-3">
-          {t.benefitsTitle}
-        </span> 
-        <p className="text-gray-800 text-xl leading-relaxed font-bold opacity-90">{scheme.benefits}</p>
-      </div>
+      {/* Benefits */}
+      <InfoSection icon={HiCash} title={t.benefitsTitle} color="from-blue-500 to-blue-700">
+        {scheme.benefits}
+      </InfoSection>
 
-      <div className="bg-orange-50 p-6 rounded-3xl border border-orange-100 shadow-sm">
-        <span className="font-extrabold text-orange-900 text-2xl block mb-3">
-          {t.docsTitle}
-        </span> 
-        <p className="text-gray-800 text-xl leading-relaxed font-bold opacity-90">{scheme.required_documents}</p>
-      </div>
+      {/* Expandable Content */}
+      <button onClick={() => setExpanded(!expanded)} className="text-sm font-bold text-brand-400 hover:text-brand-300 transition-colors flex items-center gap-1">
+        {expanded ? '▲ Less Details' : '▼ More Details'}
+      </button>
 
-      {/* Mocking generic apply steps based on requirement "आवेदन के स्टेप्स" */}
-      <div className="bg-purple-50 p-6 rounded-3xl border border-purple-100 shadow-sm">
-        <span className="font-extrabold text-purple-900 text-2xl block mb-3">
-          {t.applyStepsTitle}
-        </span> 
-        <ol className="list-decimal ml-6 text-gray-800 text-xl leading-relaxed font-bold opacity-90 space-y-2">
-            <li>ज़रूरी कागज़ तैयार करें</li>
-            <li>नीचे दिए गए 'अप्लाई करें' बटन पर क्लिक करें</li>
-            <li>आधिकारिक पोर्टल पर फॉर्म भरें</li>
-        </ol>
-      </div>
+      {expanded && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-4">
+          <InfoSection icon={HiDocumentText} title={t.docsTitle} color="from-saffron-500 to-saffron-700">
+            {scheme.required_documents}
+          </InfoSection>
+          <InfoSection icon={HiClipboardList} title={t.applyStepsTitle} color="from-violet-500 to-purple-700">
+            <ol className="list-decimal ml-4 space-y-1">
+              <li>{language === 'Hindi' ? 'ज़रूरी कागज़ तैयार करें' : 'Prepare required documents'}</li>
+              <li>{language === 'Hindi' ? 'नीचे अप्लाई बटन पर क्लिक करें' : 'Click Apply button below'}</li>
+              <li>{language === 'Hindi' ? 'आधिकारिक पोर्टल पर फॉर्म भरें' : 'Fill the form on official portal'}</li>
+            </ol>
+          </InfoSection>
+        </motion.div>
+      )}
 
+      {/* AI Explanation */}
       {aiText && (
-        <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-6 rounded-3xl border-[3px] border-yellow-300 shadow-inner">
-          <span className="font-extrabold text-yellow-900 text-2xl block mb-3 flex items-center gap-2">
-            {t.aiTitle}
-          </span>
-          <p className="text-gray-900 text-xl font-bold leading-relaxed">{aiText}</p>
+        <div className="bg-gradient-to-br from-brand-500/10 to-violet-500/10 border border-brand-500/20 rounded-2xl p-5">
+          <span className="font-bold text-brand-300 text-sm block mb-2">{t.aiTitle}</span>
+          <p className="text-gray-300 text-sm leading-relaxed">{aiText}</p>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-5 mt-4">
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row gap-3 mt-2">
         {!aiText && (
-          <button onClick={askAi} className="btn-secondary flex-1 border-gray-200 py-5 text-xl sm:text-2xl" disabled={loadingAi}>
-            {loadingAi ? t.loading : t.btnAi}
+          <button onClick={askAi} disabled={loadingAi}
+            className="btn-secondary flex-1 py-3 text-sm flex items-center justify-center gap-2">
+            {loadingAi ? (
+              <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> {t.loading}</>
+            ) : t.btnAi}
           </button>
         )}
-        <a href={scheme.application_link} target="_blank" rel="noreferrer" className="btn-primary flex-1 shadow-brand-500/30 py-5 text-xl sm:text-2xl">
-          {t.btnApply}
+        <a href={scheme.application_link} target="_blank" rel="noreferrer"
+          className="btn-primary flex-1 py-3 text-sm flex items-center justify-center gap-2">
+          <HiExternalLink size={16} /> {t.btnApply}
         </a>
       </div>
-    </div>
+    </motion.div>
   );
 }

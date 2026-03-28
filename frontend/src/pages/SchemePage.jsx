@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import ChatFlow from '../components/ChatFlow';
 import SchemeCard from '../components/SchemeCard';
 
@@ -21,68 +22,83 @@ export default function SchemePage({ language }) {
       setSchemes(data);
     } catch (e) {
       console.error(e);
-      alert("सर्वर में समस्या है। (Error finding schemes. Ensure backend is running.)");
+      alert("सर्वर में समस्या है। (Error finding schemes.)");
     }
     setLoading(false);
   };
 
   return (
-    <div className="w-full max-w-3xl p-4 sm:p-6 mx-auto mt-4 flex-1">
-      {schemes.length === 0 && !loading && !searchedUser ? (
-        <div className="animate-fade-in-up">
-            <div className="mb-6 text-center">
-               <h2 className="text-3xl font-black text-gray-800">
-                  {language === 'Hindi' ? 'योजनाएं खोजें' : 'Find Schemes'}
-               </h2>
-               <p className="text-gray-500 font-medium">
-                  {language === 'Hindi' ? 'जानकारी दें और 1 मिनट में नतीजे पाएं' : 'Provide details and get results in 1 min'}
-               </p>
+    <div className="min-h-screen bg-surface-950 pt-24 pb-16 px-4 sm:px-6">
+      <div className="max-w-3xl mx-auto">
+
+        {schemes.length === 0 && !loading && !searchedUser ? (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="text-center mb-8">
+              <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-sm font-bold text-brand-300 mb-4">
+                🧾 Schemes
+              </span>
+              <h2 className="text-3xl font-display font-black text-white mb-2">
+                {language === 'Hindi' ? 'योजनाएं खोजें' : 'Find Schemes'}
+              </h2>
+              <p className="text-gray-400">
+                {language === 'Hindi' ? 'जानकारी दें और 1 मिनट में नतीजे पाएं' : 'Provide details and get results in 1 min'}
+              </p>
             </div>
             <ChatFlow onSubmit={handleMatch} loading={loading} language={language} />
-        </div>
-      ) : loading ? (
-          <div className="text-center mt-32 animate-pulse flex flex-col items-center">
-            <div className="w-20 h-20 border-8 border-brand-200 border-t-brand-600 rounded-full animate-spin mb-6 shadow-sm"></div>
-            <h2 className="text-3xl font-extrabold text-brand-700 drop-shadow-sm">
+          </motion.div>
+        ) : loading ? (
+          <div className="text-center pt-32 animate-pulse flex flex-col items-center">
+            <div className="w-16 h-16 border-4 border-brand-500/30 border-t-brand-400 rounded-full animate-spin mb-6" />
+            <h2 className="text-2xl font-display font-bold text-brand-400">
               🔍 {language === 'Hindi' ? 'आपकी योजनाएं खोजी जा रही हैं...' : 'Finding best schemes for you...'}
             </h2>
           </div>
-      ) : (
-        <div className="space-y-8 animate-fade-in-up">
-          <button 
-            onClick={() => {setSchemes([]); setSearchedUser(null);}} 
-            className="bg-white text-brand-700 border-2 border-brand-200 font-bold py-4 px-6 rounded-2xl shadow-sm hover:bg-brand-50 transition duration-200 text-xl w-full sm:w-auto mx-auto flex items-center justify-center gap-2"
-          >
-            ⬅️ {language === 'Hindi' ? 'नई खोज (New Search)' : 'New Search'}
-          </button>
-          
-          {schemes.length > 0 ? (
-            <>
-              <div className="bg-brand-50 border-2 border-brand-200 p-6 rounded-3xl text-center shadow-sm">
-                  <h2 className="text-4xl font-black text-brand-800 drop-shadow-sm">
-                    {schemes.length} {language === 'Hindi' ? 'योजनाएं' : 'Schemes'}
+        ) : (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <button
+              onClick={() => { setSchemes([]); setSearchedUser(null); }}
+              className="btn-secondary py-3 text-sm flex items-center gap-2">
+              ⬅️ {language === 'Hindi' ? 'नई खोज' : 'New Search'}
+            </button>
+
+            {schemes.length > 0 ? (
+              <>
+                <div className="glass-card p-6 text-center">
+                  <h2 className="text-4xl font-display font-black gradient-text">
+                    {schemes.length}
                   </h2>
-                  <p className="text-2xl font-bold text-brand-600 mt-2">{language === 'Hindi' ? 'आपके लिए (Matched for you)' : 'Matched for you'}</p>
+                  <p className="text-gray-400 font-medium mt-1">
+                    {language === 'Hindi' ? 'योजनाएं आपके लिए मिलीं' : 'Schemes matched for you'}
+                  </p>
+                </div>
+                <div className="space-y-6">
+                  {schemes.map((s, i) => (
+                    <motion.div key={s.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
+                      <SchemeCard scheme={s} userProfile={searchedUser} language={language} />
+                    </motion.div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="glass-card p-12 text-center">
+                <div className="text-5xl mb-4">😔</div>
+                <h2 className="text-2xl font-display font-bold text-white mb-2">
+                  {language === 'Hindi' ? 'कोई योजना नहीं मिली' : 'No schemes found'}
+                </h2>
+                <p className="text-gray-400">
+                  {language === 'Hindi' ? 'कृपया अपनी जानकारी बदलकर पुनः प्रयास करें।' : 'Try changing your details and search again.'}
+                </p>
               </div>
-              <div className="space-y-8">
-                {schemes.map(s => <SchemeCard key={s.id} scheme={s} userProfile={searchedUser} language={language} />)}
-              </div>
-            </>
-          ) : (
-            <div className="text-center mt-20 p-8 bg-red-50 rounded-3xl border-2 border-red-200 shadow-sm">
-                <div className="text-6xl mb-4">😔</div>
-                <h2 className="text-3xl font-extrabold text-red-700 mb-3">{language === 'Hindi' ? 'कोई योजना नहीं मिली' : 'No schemes found'}</h2>
-                <p className="text-xl text-red-600 font-medium">{language === 'Hindi' ? 'कृपया अपनी जानकारी बदलकर पुनः प्रयास करें।' : 'Try changing your details and search again.'}</p>
-            </div>
-          )}
-          
-          <div className="mt-12 p-6 bg-gray-100 rounded-2xl text-center border border-gray-200">
-              <p className="text-gray-600 font-bold text-lg">
-                ⚠️ {language === 'Hindi' ? 'यह AI केवल जानकारी देता है। कृपया आधिकारिक सरकारी वेबसाइट से सत्यापन करें।' : 'Disclaimer: This AI provides guidance only. Verify from official gov sources.'}
+            )}
+
+            <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+              <p className="text-gray-500 text-sm font-medium">
+                ⚠️ {language === 'Hindi' ? 'यह AI केवल जानकारी देता है। कृपया आधिकारिक वेबसाइट से सत्यापन करें।' : 'Disclaimer: AI provides guidance only. Verify from official sources.'}
               </p>
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </div>
     </div>
   );
 }

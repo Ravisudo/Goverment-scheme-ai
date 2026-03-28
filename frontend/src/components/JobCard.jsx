@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { HiAcademicCap, HiCalendar, HiLocationMarker, HiUserGroup, HiExternalLink } from 'react-icons/hi';
 
 export default function JobCard({ job, userProfile, language }) {
   const [aiExp, setAiExp] = useState(null);
   const [loadingAI, setLoadingAI] = useState(false);
 
-  // Safely format date if available
-  const deadline = job.application_last_date 
+  const deadline = job.application_last_date
     ? new Date(job.application_last_date).toLocaleDateString(language === 'Hindi' ? 'hi-IN' : 'en-IN')
     : "Not specified";
 
@@ -18,101 +19,103 @@ export default function JobCard({ job, userProfile, language }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          item_id: job.id,
-          item_type: "job",
-          language: language,
-          user: userProfile
+          item_id: job.id, item_type: "job",
+          language: language, user: userProfile
         })
       });
       const data = await res.json();
       setAiExp(data.explanation || "No explanation available.");
     } catch (e) {
-      console.error(e);
-      setAiExp(language === 'Hindi' ? "असुविधा के लिए खेद है, AI अभी उपलब्ध नहीं है।" : "Sorry, AI is currently unavailable.");
+      setAiExp(language === 'Hindi' ? "AI अभी उपलब्ध नहीं है।" : "AI is currently unavailable.");
     }
     setLoadingAI(false);
   };
 
-  return (
-    <div className="bg-white p-6 sm:p-8 rounded-[2rem] shadow-lg border-[3px] border-[#ffe6cc] relative overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1">
-      
-      {/* Decorative Ribbon */}
-      <div className="absolute top-0 right-0 flex shadow-sm rounded-bl-xl overflow-hidden z-10">
-        {job.match_type === 'conditional' && (
-          <div className="bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-2 border-r border-yellow-500">
-            ⚠️ {language === 'Hindi' ? 'शर्तों के साथ योग्य' : 'Conditional'}
-          </div>
-        )}
-        {job.match_type === 'eligible' && (
-           <div className="bg-green-500 text-white text-xs font-bold px-3 py-2 border-r border-green-600">
-            ✅ {language === 'Hindi' ? 'योग्य' : 'Eligible'}
-          </div>
-        )}
-        <div className="bg-[#ff9933] text-white text-xs font-bold px-4 py-2">
-          {job.department}
-        </div>
+  const matchColor = job.match_type === 'eligible'
+    ? { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30', label: language === 'Hindi' ? '✅ योग्य' : '✅ Eligible' }
+    : { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/30', label: language === 'Hindi' ? '⚠️ शर्तों के साथ' : '⚠️ Conditional' };
+
+  const InfoBadge = ({ icon: Icon, label, value, color }) => (
+    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 hover:bg-white/[0.05] transition-colors duration-300">
+      <div className="flex items-center gap-1.5 mb-1">
+        <Icon className={color} size={14} />
+        <span className="text-xs font-medium text-gray-500">{label}</span>
       </div>
-
-      <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 leading-tight">
-        {job.title}
-      </h3>
-      
-      <p className="text-gray-600 font-bold mb-6 text-lg">🏢 {job.organization || "Govt. Organization"}</p>
-
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="bg-[#fff5e6] p-4 rounded-2xl border border-[#ffcc99]">
-          <span className="block text-sm text-gray-500 font-bold mb-1">🎓 योग्यता (Qualification)</span>
-          <span className="block font-extrabold text-gray-900 text-xl">{job.qualification_required}</span>
-        </div>
-        <div className="bg-red-50 p-4 rounded-2xl border border-red-200">
-          <span className="block text-sm text-red-400 font-bold mb-1">⏳ अंतिम तिथि (Last Date)</span>
-          <span className="block font-extrabold text-red-700 text-xl">{deadline}</span>
-        </div>
-        <div className="bg-blue-50 p-4 rounded-2xl border border-blue-200">
-          <span className="block text-sm text-blue-400 font-bold mb-1">🎂 आयु (Age Limit)</span>
-          <span className="block font-extrabold text-blue-700 text-xl">{job.age_min}-{job.age_max} {language === 'Hindi' ? 'साल' : 'Years'}</span>
-        </div>
-        <div className="bg-purple-50 p-4 rounded-2xl border border-purple-200">
-          <span className="block text-sm text-purple-400 font-bold mb-1">📍 स्थान (Location)</span>
-          <span className="block font-extrabold text-purple-700 text-xl">{job.location || "Anywhere"}</span>
-        </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-4 mt-8">
-        <a 
-          href={job.apply_link || "#"} 
-          target="_blank" rel="noreferrer"
-          className="flex-1 bg-[#ff9933] text-white text-center font-extrabold text-xl py-4 px-6 rounded-2xl shadow-lg hover:bg-[#e68a2e] active:scale-95 transition-all text-shadow-sm flex items-center justify-center gap-2"
-        >
-          📝 {language === 'Hindi' ? 'अप्लाई करें' : 'Apply Now'}
-        </a>
-        <button 
-          onClick={getAIExplanation}
-          disabled={loadingAI || aiExp}
-          className={`flex-1 font-bold text-xl py-4 px-6 rounded-2xl border-[3px] transition flex items-center justify-center gap-2 ${
-            aiExp 
-              ? 'bg-blue-50 border-blue-200 text-blue-800 cursor-default' 
-              : 'bg-white border-blue-400 text-blue-600 shadow-sm hover:bg-blue-50 active:scale-95'
-          }`}
-        >
-          {loadingAI ? (
-            <span className="animate-pulse">🤖 {language === 'Hindi' ? 'AI सोच रहा है...' : 'AI thinking...'}</span>
-          ) : aiExp ? (
-            <span>✅ {language === 'Hindi' ? 'AI समझा दिया' : 'AI Explained'}</span>
-          ) : (
-            <span>🤖 {language === 'Hindi' ? 'आसान भाषा में समझें' : 'Explain Simply'}</span>
-          )}
-        </button>
-      </div>
-
-      {aiExp && (
-        <div className="mt-6 p-6 bg-blue-50 rounded-2xl border-2 border-blue-200 animate-fade-in text-lg font-medium text-blue-900 leading-relaxed shadow-inner">
-           <div className="flex gap-4 items-start">
-             <span className="text-3xl">🤖</span>
-             <p className="whitespace-pre-wrap">{aiExp}</p>
-           </div>
-        </div>
-      )}
+      <span className="text-sm font-bold text-white">{value}</span>
     </div>
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-card card-shine overflow-hidden hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300">
+      
+      {/* Gradient accent strip */}
+      <div className="h-1 bg-saffron-gradient" />
+
+      <div className="p-6 flex flex-col gap-4">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1">
+            <h3 className="text-lg font-display font-bold text-white leading-tight mb-1">
+              {job.title}
+            </h3>
+            <p className="text-sm text-gray-400 font-medium flex items-center gap-1">
+              🏢 {job.organization || "Govt. Organization"}
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            {(job.match_type === 'eligible' || job.match_type === 'conditional') && (
+              <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${matchColor.bg} ${matchColor.text} border ${matchColor.border}`}>
+                {matchColor.label}
+              </span>
+            )}
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-saffron-500/20 text-saffron-400 border border-saffron-500/30">
+              {job.department}
+            </span>
+          </div>
+        </div>
+
+        {/* Info Grid */}
+        <div className="grid grid-cols-2 gap-2">
+          <InfoBadge icon={HiAcademicCap} label={language === 'Hindi' ? 'योग्यता' : 'Qualification'} value={job.qualification_required} color="text-saffron-400" />
+          <InfoBadge icon={HiCalendar} label={language === 'Hindi' ? 'अंतिम तिथि' : 'Last Date'} value={deadline} color="text-red-400" />
+          <InfoBadge icon={HiUserGroup} label={language === 'Hindi' ? 'आयु सीमा' : 'Age Limit'} value={`${job.age_min}-${job.age_max} ${language === 'Hindi' ? 'साल' : 'yrs'}`} color="text-blue-400" />
+          <InfoBadge icon={HiLocationMarker} label={language === 'Hindi' ? 'स्थान' : 'Location'} value={job.location || "Anywhere"} color="text-violet-400" />
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 mt-2">
+          <a href={job.apply_link || "#"} target="_blank" rel="noreferrer"
+            className="btn-accent flex-1 py-3 text-sm flex items-center justify-center gap-2">
+            <HiExternalLink size={16} /> {language === 'Hindi' ? 'अप्लाई करें' : 'Apply Now'}
+          </a>
+          <button onClick={getAIExplanation} disabled={loadingAI || aiExp}
+            className={`flex-1 py-3 text-sm font-bold rounded-2xl border transition-all duration-300 flex items-center justify-center gap-2 ${
+              aiExp
+                ? 'bg-brand-500/10 border-brand-500/20 text-brand-400 cursor-default'
+                : 'bg-white/5 border-white/10 text-gray-300 hover:bg-brand-500/15 hover:border-brand-400/30 hover:text-white active:scale-95'
+            }`}>
+            {loadingAI ? (
+              <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> AI...</>
+            ) : aiExp ? '✅ Explained' : (
+              <><span>🤖</span> {language === 'Hindi' ? 'AI से समझें' : 'Explain'}</>
+            )}
+          </button>
+        </div>
+
+        {/* AI Explanation */}
+        {aiExp && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+            className="bg-gradient-to-br from-brand-500/10 to-violet-500/10 border border-brand-500/20 rounded-2xl p-5">
+            <div className="flex gap-3 items-start">
+              <span className="text-xl shrink-0">🤖</span>
+              <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{aiExp}</p>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </motion.div>
   );
 }

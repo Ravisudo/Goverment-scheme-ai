@@ -1,62 +1,121 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { HiMenuAlt3, HiX } from 'react-icons/hi';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Navbar({ language, setLanguage }) {
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLangToggle = () => {
     setLanguage(language === 'Hindi' ? 'Hinglish' : 'Hindi');
   };
 
-  // Do not show full navbar on pure landing page, maybe just logo
-  const isLanding = location.pathname === '/';
+  const navLinks = [
+    { path: '/', label: '🏠 Home', labelEn: '🏠 Home' },
+    { path: '/schemes', label: '🧾 योजनाएं', labelEn: '🧾 Schemes' },
+    { path: '/jobs', label: '💼 नौकरियां', labelEn: '💼 Jobs' },
+    { path: '/about', label: 'ℹ️ About', labelEn: 'ℹ️ About' },
+    { path: '/contact', label: '📩 Contact', labelEn: '📩 Contact' },
+  ];
 
   return (
-    <header className="w-full bg-white border-b border-gray-200 p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center sm:px-10 sticky top-0 z-50 transition-all gap-4">
-      <div className="flex w-full sm:w-auto justify-between items-center">
-          <Link to="/" className="flex items-center gap-3 cursor-pointer">
-            <div className="bg-brand-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xl shadow-sm">
-              🇮🇳
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-gray-900">JanSahayak</h1>
-          </Link>
+    <header className={`w-full fixed top-0 z-50 transition-all duration-500 ${
+      scrolled 
+        ? 'bg-surface-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/20' 
+        : 'bg-transparent'
+    }`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center h-16">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-lg shadow-lg shadow-brand-500/20 group-hover:shadow-brand-500/40 transition-shadow duration-300">
+            🇮🇳
+          </div>
+          <span className="text-lg font-display font-black text-white tracking-tight">
+            JanSahayak <span className="gradient-text">AI</span>
+          </span>
+        </Link>
 
-          {isLanding && (
-            <button 
-              className="sm:hidden bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl font-bold flex items-center gap-2 transition-colors border border-gray-200 shadow-sm"
-              onClick={handleLangToggle}
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map(link => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`nav-link px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                location.pathname === link.path
+                  ? 'text-brand-400 bg-brand-500/10 active'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
             >
-              <span className="text-lg">🗣️</span>
-              <span>{language === 'Hindi' ? 'A/' : 'अ/'}</span>
-            </button>
-          )}
-      </div>
+              {language === 'Hindi' ? link.label : link.labelEn}
+            </Link>
+          ))}
 
-      {!isLanding && (
-        <nav className="flex gap-2 sm:gap-6 items-center w-full sm:w-auto justify-between overflow-x-auto pb-1 sm:pb-0">
-          <Link to="/" className={`font-bold px-4 py-2 rounded-xl transition-colors ${location.pathname === '/' ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}>🏠 Home</Link>
-          <Link to="/schemes" className={`font-bold px-4 py-2 rounded-xl transition-colors ${location.pathname === '/schemes' ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}>🧾 योजनाएं</Link>
-          <Link to="/jobs" className={`font-bold px-4 py-2 rounded-xl transition-colors ${location.pathname === '/jobs' ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}>💼 नौकरियां</Link>
-          
-          <button 
-            className="hidden sm:flex bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-xl font-bold items-center gap-2 transition-colors border border-gray-200 shadow-sm ml-2"
+          <button
             onClick={handleLangToggle}
+            className="ml-2 px-3 py-1.5 rounded-xl text-sm font-bold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 hover:border-brand-500/50 hover:text-white transition-all duration-300 flex items-center gap-1.5"
           >
-            <span className="text-xl">🗣️</span>
-            <span>{language === 'Hindi' ? 'A/अ' : 'अ/A'}</span>
+            🗣️ {language === 'Hindi' ? 'A/अ' : 'अ/A'}
           </button>
         </nav>
-      )}
 
-      {isLanding && (
-        <button 
-          className="hidden sm:flex bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-xl font-bold items-center gap-2 transition-colors border border-gray-200 shadow-sm"
-          onClick={handleLangToggle}
-        >
-          <span className="text-xl">🗣️</span>
-          <span>{language === 'Hindi' ? 'A/अ' : 'अ/A'}</span>
-        </button>
-      )}
+        {/* Mobile Menu Button */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            onClick={handleLangToggle}
+            className="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition-all"
+          >
+            🗣️ {language === 'Hindi' ? 'A' : 'अ'}
+          </button>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="p-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition-all"
+          >
+            {menuOpen ? <HiX size={22} /> : <HiMenuAlt3 size={22} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden bg-surface-900/95 backdrop-blur-xl border-b border-white/10 shadow-xl"
+          >
+            <nav className="flex flex-col p-4 gap-1">
+              {navLinks.map(link => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={`px-4 py-3 rounded-xl text-base font-semibold transition-all duration-300 ${
+                    location.pathname === link.path
+                      ? 'text-brand-400 bg-brand-500/10'
+                      : 'text-gray-400 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  {language === 'Hindi' ? link.label : link.labelEn}
+                </Link>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

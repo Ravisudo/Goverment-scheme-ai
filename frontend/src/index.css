@@ -1,24 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
-    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    @apply bg-surface-950 text-gray-100 font-sans antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    @apply bg-brand-500/40 text-white;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-brand-600/50 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-brand-500/70;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-brand-600 text-white font-bold py-5 px-6 rounded-2xl shadow-lg hover:bg-brand-700 transition duration-200 text-2xl w-full text-center active:scale-95;
+    @apply bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold py-4 px-8 rounded-2xl shadow-lg 
+    hover:shadow-glow-brand hover:scale-[1.02] active:scale-95 
+    transition-all duration-300 text-lg text-center cursor-pointer;
   }
   .btn-secondary {
-    @apply bg-white text-gray-800 font-bold py-5 px-6 rounded-2xl shadow-md border-2 border-gray-200 hover:bg-gray-50 transition duration-200 text-xl w-full text-center active:scale-95;
+    @apply bg-white/10 backdrop-blur-sm text-white font-bold py-4 px-8 rounded-2xl shadow-glass-sm 
+    border border-white/20 hover:bg-white/20 hover:border-white/30 
+    transition-all duration-300 text-lg text-center cursor-pointer active:scale-95;
   }
-  .input-huge {
-    @apply w-full p-5 text-2xl font-semibold border-2 border-gray-300 rounded-2xl focus:ring-4 focus:ring-brand-500 focus:border-brand-500 transition-all outline-none;
+  .btn-accent {
+    @apply bg-saffron-gradient text-white font-bold py-4 px-8 rounded-2xl shadow-lg 
+    hover:shadow-glow-saffron hover:scale-[1.02] active:scale-95 
+    transition-all duration-300 text-lg text-center cursor-pointer;
   }
-  .label-huge {
-    @apply block text-2xl font-bold text-gray-800 mb-3;
+  .glass-card {
+    @apply bg-white/[0.07] backdrop-blur-xl border border-white/[0.12] rounded-3xl shadow-glass;
+  }
+  .glass-card-light {
+    @apply bg-white/[0.05] backdrop-blur-md border border-white/[0.08] rounded-2xl shadow-glass-sm;
+  }
+  .input-modern {
+    @apply w-full bg-white/10 backdrop-blur-sm border border-white/20 p-4 rounded-2xl text-lg font-semibold text-white
+    placeholder:text-gray-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30 
+    focus:bg-white/15 outline-none transition-all duration-300;
+  }
+  .label-modern {
+    @apply block text-lg font-bold text-gray-300 mb-2;
+  }
+  .section-heading {
+    @apply text-3xl md:text-4xl font-display font-extrabold text-white tracking-tight;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-300 via-brand-400 to-saffron-400 bg-clip-text text-transparent;
   }
 }
+
+/* Animated gradient background */
+.animated-gradient-bg {
+  background: linear-gradient(-45deg, #1e1b4b, #312e81, #4338ca, #1e1b4b);
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Typing dots for chat */
+.typing-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: typingBounce 1.4s infinite ease-in-out both;
+}
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+.typing-dots span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* Stagger children animations */
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
+.stagger-children > *:nth-child(7) { animation-delay: 0.35s; }
+.stagger-children > *:nth-child(8) { animation-delay: 0.4s; }

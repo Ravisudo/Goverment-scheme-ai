@@ -13,67 +13,55 @@ export default function SimpleForm({ onSubmit, loading }) {
       income: income ? parseInt(income) : null,
       category: category || null,
       occupation: occupation || null,
-      state: "all" 
+      state: "all"
     });
   };
 
   return (
-    <form onSubmit={submitForm} className="bg-white p-8 rounded-3xl shadow-xl space-y-8 border-t-8 border-brand-500">
+    <form onSubmit={submitForm} className="glass-card p-8 space-y-6">
       
-      {/* Age */}
       <div>
-        <label className="label-huge">आपकी उम्र (Age)?</label>
-        <input 
-          type="number" 
-          value={age} onChange={(e) => setAge(e.target.value)}
-          className="input-huge" 
-          placeholder="e.g. 25"
-          required
-        />
+        <label className="label-modern">आपकी उम्र (Age)?</label>
+        <input type="number" value={age} onChange={(e) => setAge(e.target.value)}
+          className="input-modern" placeholder="e.g. 25" required />
       </div>
 
-      {/* Income */}
       <div>
-        <label className="label-huge">सालाना कमाई (Yearly Income)?</label>
-        <input 
-          type="number" 
-          value={income} onChange={(e) => setIncome(e.target.value)}
-          className="input-huge" 
-          placeholder="e.g. 50000"
-        />
+        <label className="label-modern">सालाना कमाई (Yearly Income)?</label>
+        <input type="number" value={income} onChange={(e) => setIncome(e.target.value)}
+          className="input-modern" placeholder="e.g. 50000" />
       </div>
 
-      {/* Category */}
       <div>
-        <label className="label-huge">वर्ग (Caste / Category)</label>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-huge bg-white">
-          <option value="">कोई भी (Any)</option>
-          <option value="General">सामान्य (General)</option>
-          <option value="OBC">OBC</option>
-          <option value="SC">SC</option>
-          <option value="ST">ST</option>
+        <label className="label-modern">वर्ग (Category)</label>
+        <select value={category} onChange={(e) => setCategory(e.target.value)}
+          className="input-modern bg-transparent">
+          <option value="" className="bg-surface-900">कोई भी (Any)</option>
+          <option value="General" className="bg-surface-900">सामान्य (General)</option>
+          <option value="OBC" className="bg-surface-900">OBC</option>
+          <option value="SC" className="bg-surface-900">SC</option>
+          <option value="ST" className="bg-surface-900">ST</option>
         </select>
       </div>
 
-      {/* Occupation */}
       <div>
-        <label className="label-huge">पेशा (Work / Occupation)</label>
-        <select value={occupation} onChange={(e) => setOccupation(e.target.value)} className="input-huge bg-white">
-          <option value="">कोई भी (Any)</option>
-          <option value="Farmer">किसान (Farmer)</option>
-          <option value="Student">विद्यार्थी (Student)</option>
-          <option value="Unemployed">बेरोजगार (Job Seeker)</option>
+        <label className="label-modern">पेशा (Occupation)</label>
+        <select value={occupation} onChange={(e) => setOccupation(e.target.value)}
+          className="input-modern bg-transparent">
+          <option value="" className="bg-surface-900">कोई भी (Any)</option>
+          <option value="Farmer" className="bg-surface-900">किसान (Farmer)</option>
+          <option value="Student" className="bg-surface-900">विद्यार्थी (Student)</option>
+          <option value="Unemployed" className="bg-surface-900">बेरोजगार (Job Seeker)</option>
         </select>
       </div>
 
-      <button type="submit" className="btn-primary mt-12 block" disabled={loading}>
+      <button type="submit" className="btn-primary w-full py-5 text-xl" disabled={loading}>
         {loading ? "ढूंढ रहा है..." : "मुझे योजना बताओ 🔍"}
       </button>
 
-      <p className="text-center text-gray-400 mt-4 text-sm font-bold">
-        We do not store your personal data.
+      <p className="text-center text-gray-500 text-sm font-medium">
+        🔒 We do not store your personal data.
       </p>
-
     </form>
-  )
+  );
 }
